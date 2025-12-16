@@ -120,7 +120,8 @@ static int pmw3610_set_cpi(const struct device *dev, uint32_t cpi) {
     // Set prefered RES_STEP
     //   BIT 4-0: CPI
     uint8_t cpi_val = cpi / 200;
-    value = (value & 0xE0) | (cpi_val & 0x1F);
+    // value = (value & 0xE0) | (cpi_val & 0x1F); // ??? former half ???
+    value = (cpi_val & 0x1F);
     LOG_INF("Setting CPI to %u (reg value 0x%x)", cpi, value);
 
     /* set the cpi */
@@ -649,7 +650,10 @@ static int pmw3610_alt_attr_set(const struct device *dev, enum sensor_channel ch
 
     switch ((uint32_t)attr) {
     case PMW3610_ALT_ATTR_CPI:
-        err = pmw3610_set_cpi(dev, PMW3610_SVALUE_TO_CPI(*val));
+        uint32_t cpi;
+        cpi = PMW3610_SVALUE_TO_CPI(*val);
+        LOG_INF("CPI: %u", cpi);
+        err = pmw3610_set_cpi(dev, cpi);
         break;
 
     case PMW3610_ALT_ATTR_RUN_DOWNSHIFT_TIME:
